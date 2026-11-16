@@ -41,3 +41,6 @@ keybind = ctrl+shift+j=text:\x1b\x0a
 # tmux-agent-plane: into/out of the sidebar (tmux C-M-h / C-M-l)
 keybind = ctrl+shift+h=text:\x1b\x08
 keybind = ctrl+shift+l=text:\x1b\x0c
+# Agent effort up/down in Claude Code and Codex (they bind Ctrl+Alt+Up/Down)
+keybind = cmd+up=text:\x1b[1;7A
+keybind = cmd+down=text:\x1b[1;7B
