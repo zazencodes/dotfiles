@@ -61,12 +61,3 @@ mkdir -p ~/bin
 # e.g.
 # ln -s ~/dotfiles/bin/on ~/bin/on
 ```
-
-## `/opt`
-
-Libraries which are intended to be symlinked with `~/opt`
-
-```bash
-mkdir -p ~/opt
-./symlink_dotfiles.sh opt
-```

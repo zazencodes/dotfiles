@@ -5,7 +5,7 @@ This repository stores configuration files centrally and symlinks them to their 
 ## Agent Guidelines
 
 - Any edits made to the configurations in this repository should adhere to the existing formatting and structure where appropriate.
-- When adding new scripts to `bin` or `opt`, remind the user to run the symlinking script afterwards.
+- When adding new scripts to `bin`, remind the user to run the symlinking script afterwards.
 
 ### Documentation
 
@@ -16,8 +16,8 @@ This repository stores configuration files centrally and symlinks them to their 
 
 - **Standalone Configurations:** Configurations like `.zshrc`, `.tmux.conf`, and `.gitconfig` sit at the root and track directly to `~`.
 - **Directory Configurations:** Configurations like `nvim/`, `ghostty/` and `alacritty/` track to `~/.config/`.
-- **Scripts and Binaries:** Small executable scripts live in `bin/` (symlinked to `~/bin`), while utility libraries or python scripts live in `opt/` (symlinked to `~/opt`).
-- **Symlinking Script:** `symlink_dotfiles.sh` is a helper script used to run automated symlinking of directories like `bin` and `opt`.
+- **Scripts and Binaries:** Small executable scripts live in `bin/` (symlinked to `~/bin`).
+- **Symlinking Script:** `symlink_dotfiles.sh` is a helper script used to symlink the scripts in `bin`.
 
 ## Component Overview
 
@@ -46,13 +46,10 @@ This repository stores configuration files centrally and symlinks them to their 
 ### Editor
 - **`nvim/`**: A fully-featured Neovim setup. It includes a `lazy-lock.json` file indicating the use of the `lazy.nvim` plugin manager, along with `lua/`, `queries/`, and `spell/` directories for extensive customization.
 
-### Custom Scripts (`bin/` and `opt/`)
+### Custom Scripts (`bin/`)
 The `bin/` directory contains helper shell scripts meant to be placed in the user's `$PATH`.
 - **`on`**: Script built specifically to automate creating notes directly into the user's Obsidian (`AzathHouse`) inbox.
 - **`og`**: Legacy script from the 2024 ZazenCodes YouTube video; disabled in 2026 with historical context.
-- **`compress_video`**: A bash utility that compresses video files to land below a requested size cap, with optional width reduction.
-- **`rip_transcript`**: A bash wrapper that transcribes audio or video files and writes transcript artifacts next to the source media.
-- **`opt/rip_transcript.py`**: The underlying Python script invoked by `rip_transcript`, using `mlx_whisper` to generate plain text, timestamped text, and raw JSON outputs.
 
 ### AI Tooling
 - **`llm/`**: Contains prompt templates intended to be symlinked to `~/Library/Application Support/io.datasette.llm`, configuring the LLM CLI tool.
