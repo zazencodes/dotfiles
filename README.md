@@ -5,14 +5,14 @@
 ---
 
 > [!NOTE]
-> Consider checking out the [current year branch](https://github.com/zazencodes/dotfiles/tree/year/2026) of this repo to see my current setup.
+> My current setup is on [`year/2027`](https://github.com/zazencodes/dotfiles/tree/year/2027), the default branch.
 
 ## Configs
 
 Hotkeys are documented in [docs/hammerspoon.md](docs/hammerspoon.md) and [docs/aerospace.md](docs/aerospace.md).
 
 ```bash
-git clone https://github.com/agalea91/dotfiles.git ~/dotfiles
+git clone https://github.com/zazencodes/dotfiles.git ~/dotfiles
 # ln -s ~/dotfiles/alacritty ~/.config/alacritty
 ln -s ~/dotfiles/ghostty ~/.config/ghostty
 ln -s ~/dotfiles/nvim ~/.config/nvim
@@ -46,7 +46,9 @@ This repo is public, so aliases that name clients or private projects live in `~
 
 ## `/bin`
 
-Bash scripts which are intended to be symlinked with `~/bin`
+For `aicommit`, follow the [zstack installation instructions](https://github.com/zazencodes/zstack/tree/main/tools/aicommit#install).
+
+The shell scripts in this directory are symlinked into `~/bin`.
 
 These symlinks should be created one time, by running the following:
 
@@ -67,4 +69,4 @@ Libraries which are intended to be symlinked with `~/opt`
 ```bash
 mkdir -p ~/opt
 ./symlink_dotfiles.sh opt
-
+```
