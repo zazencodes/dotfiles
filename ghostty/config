@@ -6,6 +6,7 @@
 # Custom theme ~/.config/ghostty/themes/dracula-plus-custom
 # - slightly modified version of the (original dracula theme)[https://github.com/mbadolato/iTerm2-Color-Schemes/blob/master/ghostty/Dracula%2B]
 theme = dracula-plus-custom
+# Changing theme? Update @catppuccin_status_background in .tmux.conf to the new background.
 
 # Font
 font-family = DejaVuSansM Nerd Font Mono

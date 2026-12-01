@@ -14,6 +14,7 @@ palette = 12=#cba3f2
 palette = 13=#f28bd4
 palette = 14=#9cf2f2
 palette = 15=#ecece6
+# Also set as @catppuccin_status_background in .tmux.conf; keep them in sync.
 background = #212121
 foreground = #ecece6
 cursor-color = #e0e3e8
