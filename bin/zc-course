@@ -2,9 +2,9 @@
 set -euo pipefail
 
 SESSION_NAME="agentic-course"
-CONTENT_DIR="/Users/alex/pro/zazencodes-content/courses/2026_09_14_agentic_coding_fundamentals"
+CONTENT_DIR="/Users/alex/pro/zazencodes-content/courses/agentic-coding-fundamentals"
 COURSE_CODE_DIR="/Users/alex/pro/agentic-coding-fundamentals-course"
-VAULT_NOTES_DIR="/Users/alex/obsidian/AzathHouse/Projects/ZazenCodes/Offers & Products/Courses/Agentic Coding Fundamentals"
+VAULT_NOTES_DIR="/Users/alex/obsidian/StarvaldDemelain/ZazenCodes/Offers & Products/Courses/Agentic Coding Fundamentals"
 
 if ! tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
   tmux new-session -d -s "$SESSION_NAME" -n "content" -c "$CONTENT_DIR"
