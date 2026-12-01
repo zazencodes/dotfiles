@@ -144,7 +144,41 @@ _fzf_compgen_dir() {
 
 # eza
 export EZA_COLORS="ur=0:uw=0:ux=0:ue=0:gr=0:gw=0:gx=0:tr=0:tw=0:tx=0:su=0:sf=0:oc=0:xa=0:uu=0:uR=0:un=0:gu=0:gR=0:gn=0:lc=0:lm=0:sn=0:nb=0:nk=0:nm=0:ng=0:nt=0"
-alias ls="eza -1 --icons=always"
+
+# ls: eza styling, standard ls flags (-l -a -A -r -t -S -R -d -F -1 -h)
+function ls {
+  local -a eza_args=(--icons=always) paths=()
+  local sort="" reverse=0 long=0 flag
+  for arg in "$@"; do
+    case $arg in
+      --*) eza_args+=("$arg") ;;
+      -?*)
+        for flag in ${(s::)arg#-}; do
+          case $flag in
+            l) long=1 ;;
+            a) eza_args+=(-aa) ;;
+            A) eza_args+=(-a) ;;
+            R|d|F|1) eza_args+=("-$flag") ;;
+            r) reverse=1 ;;
+            t) sort=modified ;;
+            S) sort=size ;;
+            h) ;;
+            *) print -u2 "ls: unsupported flag -$flag"; return 1 ;;
+          esac
+        done ;;
+      *) paths+=("$arg") ;;
+    esac
+  done
+  (( long )) && eza_args+=(-l) || eza_args+=(-1)
+  # ls sorts -t newest first and -S largest first; eza sorts both ascending
+  if [[ -n $sort ]]; then
+    eza_args+=(--sort="$sort")
+    (( reverse )) || eza_args+=(-r)
+  else
+    (( reverse )) && eza_args+=(-r)
+  fi
+  eza "${eza_args[@]}" "${paths[@]}"
+}
 alias lr="eza --long --icons=always --sort=newest"
 alias lt="eza -1 --icons=always -T"
 alias ltt="eza -1 --icons=always -T -L=2"
@@ -185,9 +219,7 @@ alias gitq='git add -u && git commit -m "Update $(date +%F)" && git push'
 nn() { touch ~/Downloads/$1 && mate $1 }
 
 # Path shortcuts
-alias zc='cd $HOME/pro/zazencodes-season-3/src'
-alias zc-jev='jev-course'
-alias movies="cd /Users/alex/Movies"
+alias zz='cd $HOME/pro/zazencodes-automations'
 dots() {
   if [[ -z "$TMUX" ]]; then
     echo "Error: dots must be run inside tmux." >&2
@@ -200,11 +232,12 @@ dots() {
 }
 
 # Obsidian vaults: AzathHouse (personal), StarvaldDemelain (business)
-alias oo='cd $HOME/obsidian/AzathHouse'
-alias ob='cd $HOME/obsidian/StarvaldDemelain'
+alias oo='cd $HOME/obsidian/StarvaldDemelain'
+alias oa='cd $HOME/obsidian/AzathHouse'
+alias oc='cd $HOME/obsidian/Consulting'
+alias op='cd $HOME/pro'
 alias o-cheat='cd "$HOME/obsidian/AzathHouse/Areas/SWE/Cheat Sheets"'
 alias o-canvas='cd $HOME/obsidian/ZazenCodesCanvas'
-alias oc='cd $HOME/obsidian/Consulting'
 
 # Private aliases: ~/dotfiles/.zshrc.private is gitignored and exists only on
 # this machine. Put anything that names clients or private projects there. It

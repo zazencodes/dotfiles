@@ -3,7 +3,7 @@
 --------------------------------------------------------------------------------
 --
 -- SHELL SHORTCUTS:
--- >>> oo              # Navigate to AzathHouse vault
+-- >>> op              # Navigate to AzathHouse vault
 -- >>> oc              # Jump directly into Areas/SWE/Cheat Sheets
 -- >>> on "Note Name"  # Create a new note in AzathHouse/inbox/
 --
