@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+"""Open a web link visible in the current tmux window."""
+import re
+import subprocess
+import sys
+
+
+def tmux(*args):
+    return subprocess.check_output(["tmux", *args], text=True)
+
+
+def visible_links(window):
+    panes = tmux("list-panes", "-t", window, "-F",
+                 "#{pane_id} #{pane_active} #{window_zoomed_flag}").splitlines()
+    links = {}
+    for pane, active, zoomed in sorted(
+            (row.split() for row in panes), key=lambda row: row[1], reverse=True):
+        if zoomed == "1" and active != "1":
+            continue
+        text = tmux("capture-pane", "-pJ", "-t", pane)
+        for line in reversed(text.splitlines()):
+            for match in re.finditer(r"""https?://[^\s<>"'`\x00-\x1f\x7f]+""", line):
+                url = match.group().rstrip(".,;:!?")
+                for left, right in (("(", ")"), ("[", "]"), ("{", "}")):
+                    while url.endswith(right) and url.count(right) > url.count(left):
+                        url = url[:-1]
+                links[url] = None
+        for url in tmux("capture-pane", "-pH", "-t", pane).split():
+            if url.startswith(("https://", "http://")):
+                links[url] = None
+    return list(links)
+
+
+def main():
+    links = visible_links(sys.argv[1])
+    if not links:
+        tmux("display-message", "-c", sys.argv[2], "No web links visible in this window")
+        return
+    url = links[0]
+    if len(links) > 1:
+        choice = subprocess.run(["fzf", "--reverse", "--no-sort", "--prompt=Open link > "],
+                                input="\n".join(links), text=True, stdout=subprocess.PIPE)
+        if choice.returncode in (1, 130):
+            return
+        choice.check_returncode()
+        url = choice.stdout.rstrip("\n")
+    subprocess.Popen(["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                    "--profile-directory=Default", url], start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    main()
