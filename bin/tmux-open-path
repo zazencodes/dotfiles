@@ -1,0 +1,95 @@
+#!/usr/bin/python3
+"""Open a local file or directory visible in the current tmux window."""
+import os
+import re
+import subprocess
+import sys
+
+
+TOKEN = re.compile(r'''`([^`]+)`|"([^"]+)"|'([^']+)'|((?:\\\s|[^\s`"'<>()[\]{}|])+)''')
+SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://")
+
+
+def tmux(*args):
+    return subprocess.check_output(["tmux", *args], text=True)
+
+
+def existing_path(value, cwd):
+    value = re.sub(r"\\(\s)", r"\1", value)
+    if SCHEME.match(value):
+        return None
+    # Prefer the literal name, then allow prose punctuation and file:line:column.
+    trimmed = value.rstrip(".,;:!?")
+    for name in dict.fromkeys((value, trimmed, re.sub(r":\d+(?::\d+)?$", "", trimmed))):
+        if name in ("", ".", "..", "/", "~"):
+            continue
+        path = os.path.abspath(os.path.join(cwd, os.path.expanduser(name)))
+        if os.path.isfile(path) or os.path.isdir(path):
+            return path
+    return None
+
+
+def line_paths(line, cwd):
+    tokens = list(TOKEN.finditer(line))
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        value = next(group for group in token.groups() if group is not None)
+        i += 1
+        if SCHEME.match(value):
+            continue
+        if token.group(4) and "/" in value:
+            # Unquoted paths can contain spaces. Try the longest existing path
+            # across adjacent words, without crossing into another explicit path.
+            end = i
+            while end < len(tokens):
+                next_token = tokens[end]
+                word = next_token.group(4)
+                if (not word or not line[tokens[end - 1].end():next_token.start()].isspace()
+                        or SCHEME.match(word) or word.startswith(("/", "~/", "./", "../"))):
+                    break
+                end += 1
+            for last in range(end - 1, i - 2, -1):
+                path = existing_path(line[token.start():tokens[last].end()], cwd)
+                if path:
+                    yield path
+                    i = last + 1
+                    break
+        else:
+            path = existing_path(value, cwd)
+            if path:
+                yield path
+
+
+def visible_paths(window):
+    panes = tmux("list-panes", "-t", window, "-F",
+                 "#{pane_id}\t#{pane_active}\t#{window_zoomed_flag}\t#{pane_current_path}").splitlines()
+    paths = {}
+    for pane, active, zoomed, cwd in sorted(
+            (row.split("\t", 3) for row in panes), key=lambda row: row[1], reverse=True):
+        if zoomed == "1" and active != "1":
+            continue
+        text = tmux("capture-pane", "-pJ", "-t", pane)
+        for line in reversed(text.splitlines()):
+            paths.update(dict.fromkeys(line_paths(line, cwd)))
+    return list(paths)
+
+
+def main():
+    paths = visible_paths(sys.argv[1])
+    if not paths:
+        tmux("display-message", "-c", sys.argv[2], "No local paths visible in this window")
+        return
+    path = paths[0]
+    if len(paths) > 1:
+        choice = subprocess.run(["fzf", "--reverse", "--no-sort", "--prompt=Open path > "],
+                                input="\n".join(paths), text=True, stdout=subprocess.PIPE)
+        if choice.returncode in (1, 130):
+            return
+        choice.check_returncode()
+        path = choice.stdout.rstrip("\n")
+    subprocess.run(["/usr/bin/open", path], check=True)
+
+
+if __name__ == "__main__":
+    main()

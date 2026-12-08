@@ -50,6 +50,8 @@ This repository stores configuration files centrally and symlinks them to their 
 The `bin/` directory contains helper shell scripts meant to be placed in the user's `$PATH`.
 - **`on`**: Script built specifically to automate creating notes directly into the user's Obsidian (`AzathHouse`) inbox.
 - **`og`**: Legacy script from the 2024 ZazenCodes YouTube video; disabled in 2026 with historical context.
+- **`tmux-open-link`**: Opens visible web links in Main Chrome (`prefix + u`).
+- **`tmux-open-path`**: Opens visible local files and directories in their default macOS apps (`prefix + o`), resolving relative paths against each pane's current directory.
 
 ### AI Tooling
 - **`llm/`**: Contains prompt templates intended to be symlinked to `~/Library/Application Support/io.datasette.llm`, configuring the LLM CLI tool.
