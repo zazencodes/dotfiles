@@ -275,6 +275,7 @@ alias lg=lazygit
 alias llm_gs="llm -m gemma3:4b "
 alias llm_gm="llm -m gemma3:12b "
 alias llm_gl="llm -m gemma3:27b "
+alias llm="with-secrets OPENAI_API_KEY -- llm"
 
 # Local LLM tools
 alias llm_cat_dir="find . -maxdepth 1 -type f | xargs -I {} sh -c 'echo \"\n=== {} ===\n\"; cat {}'"
