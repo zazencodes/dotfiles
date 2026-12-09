@@ -11,13 +11,18 @@ def tmux(*args):
 
 def visible_links(window):
     panes = tmux("list-panes", "-t", window, "-F",
-                 "#{pane_id} #{pane_active} #{window_zoomed_flag}").splitlines()
+                 "#{pane_id} #{pane_active} #{window_zoomed_flag} "
+                 "#{pane_height} #{?scroll_position,#{scroll_position},0}").splitlines()
     links = {}
-    for pane, active, zoomed in sorted(
+    for pane, active, zoomed, height, scroll in sorted(
             (row.split() for row in panes), key=lambda row: row[1], reverse=True):
         if zoomed == "1" and active != "1":
             continue
-        text = tmux("capture-pane", "-pJ", "-t", pane)
+        target = ["-t", pane]
+        offset = int(scroll)
+        if offset:
+            target.extend(["-S", str(-offset), "-E", str(int(height) - offset - 1)])
+        text = tmux("capture-pane", "-pJ", *target)
         for line in reversed(text.splitlines()):
             for match in re.finditer(r"""https?://[^\s<>"'`\x00-\x1f\x7f]+""", line):
                 url = match.group().rstrip(".,;:!?")
@@ -25,7 +30,7 @@ def visible_links(window):
                     while url.endswith(right) and url.count(right) > url.count(left):
                         url = url[:-1]
                 links[url] = None
-        for url in tmux("capture-pane", "-pH", "-t", pane).split():
+        for url in tmux("capture-pane", "-pH", *target).split():
             if url.startswith(("https://", "http://")):
                 links[url] = None
     return list(links)
@@ -38,8 +43,15 @@ def main():
         return
     url = links[0]
     if len(links) > 1:
-        choice = subprocess.run(["fzf", "--reverse", "--no-sort", "--prompt=Open link > "],
-                                input="\n".join(links), text=True, stdout=subprocess.PIPE)
+        # Match the text, surface and lavender accents in the Agent Plane picker.
+        colors = ("fg:#cdd6f4,bg:-1,fg+:#cdd6f4,bg+:#313244,"
+                  "prompt:#b4befe,pointer:#b4befe,hl:#b4befe,hl+:#b4befe,"
+                  "info:#a6adc8,separator:#585b70,border:#585b70,label:#cdd6f4")
+        choice = subprocess.run(
+            ["fzf", "--reverse", "--no-sort", "--border=rounded", "--border-label= Links ",
+             "--padding=0,1", "--prompt=Filter › ", "--pointer=▸", "--info=inline-right",
+             "--highlight-line", "--color=" + colors],
+            input="\n".join(links), text=True, stdout=subprocess.PIPE)
         if choice.returncode in (1, 130):
             return
         choice.check_returncode()
